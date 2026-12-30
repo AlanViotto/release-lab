@@ -1,0 +1,11 @@
+name: Develop
+on:
+  push:
+    branches: [ develop ]
+  pull_request:
+    paths: [ '.github/workflows/develop.yml' ]
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - run: echo "official test suite"

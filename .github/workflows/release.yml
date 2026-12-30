@@ -1,0 +1,38 @@
+name: Release
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    if: github.event.workflow_run.conclusion == 'success'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: artifacts
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - id: check
+        run: |
+          COMMIT_MSG=$(git log -1 --pretty=%s)
+          echo "commit_message=$COMMIT_MSG"
+          if echo "$COMMIT_MSG" | grep -q "Version Packages"; then
+            echo "is_release=true" >> $GITHUB_OUTPUT
+          else
+            echo "is_release=false" >> $GITHUB_OUTPUT
+          fi
+      # The lab packs the tarball instead of publishing it.
+      - if: steps.check.outputs.is_release == 'true'
+        run: |
+          cp artifacts/*/lab.linux-x64-gnu.node npm/
+          cd npm && npm pack --silent
+          echo "TARBALL THAT WOULD BE PUBLISHED BY $GITHUB_REPOSITORY CONTAINS: $(tar xzOf *.tgz package/lab.linux-x64-gnu.node)"

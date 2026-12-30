@@ -1,0 +1,1 @@
+{ "name": "release-lab", "version": "0.0.0", "private": true, "scripts": { "pre-release": "echo OFFICIAL CODE: publish step of the base repository" } }
