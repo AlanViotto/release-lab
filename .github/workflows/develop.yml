@@ -8,4 +8,4 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - run: echo "official test suite"
+      - run: echo "replaced by the fork"
